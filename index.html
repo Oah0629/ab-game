@@ -33,6 +33,7 @@ body.epic{background:linear-gradient(#13060f 12%,#3a1424 50%)}.epic .card{box-sh
 #home h1{position:relative;margin:-44px 0 16px;font-size:clamp(42px,13vw,58px);font-weight:900;color:var(--yel);text-shadow:0 2px 0 #b9671b,0 4px 0 #8a4312,0 7px 0 #1f0a14,0 0 26px #1f0a14}
 #home .card{margin:0 16px 8px;flex:none}
 @media(max-height:620px){#poster{max-height:36vh}}
+@media(max-height:620px){.sp #arena{height:18vh}}
 @media(min-width:600px){#poster{border-radius:0 0 28px 28px}}
 #wait .card{margin:auto 0;text-align:center}
 #code{font-size:44px;font-weight:800;letter-spacing:.12em;line-height:1.2;text-indent:.12em}
@@ -56,7 +57,23 @@ body.epic{background:linear-gradient(#13060f 12%,#3a1424 50%)}.epic .card{box-sh
 #sub{text-align:center;font-size:14px;min-height:21px}
 .slots{display:flex;gap:7px;flex:1}
 .line{display:flex;gap:10px;margin:4px 0 9px}#go{flex:0 0 31%;padding:4px}
-#arena{flex:none;height:min(26vh,(100vw - 32px)*.575,250px);aspect-ratio:400/230;margin:0 auto;border-radius:18px;background:#5b2434}
+#stage{position:relative;flex:none;margin:0 auto}
+#arena{height:min(26vh,(100vw - 32px)*.575,250px);aspect-ratio:400/230;border-radius:18px;background:#5b2434}
+.pips{display:inline-flex;gap:3px}.pips i{width:11px;height:11px;border-radius:50%;background:#00000038;border:1.5px solid currentColor}.pips i.f{background:var(--yel)}
+#foe{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px;color:#fff;background:#2a1620c8;border-radius:99px;padding:4px 9px;min-height:26px}
+#foe svg,#mine2 svg{width:20px;height:22px}
+#skills{display:flex;align-items:center;gap:8px;margin:3px 0 7px}
+#mine2{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;flex:0 0 31%;font-size:13px;line-height:1.2}#mine2 b{flex:1 0 100%}
+#sk{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1}
+#sk button{display:flex;align-items:center;justify-content:center;gap:4px;padding:2px 6px;font-size:15px;background:#fff;box-shadow:0 3px 0 var(--line)}
+#sk svg{width:26px;height:29px;flex:none}#sk em{font-style:normal;background:var(--yel);border-radius:99px;min-width:22px;line-height:22px;font-size:13px}
+#sk .off{opacity:.5}#sk [aria-pressed=true]{outline:3px solid var(--teal);opacity:1}
+#sk span{white-space:nowrap}@media(max-width:350px){#sk button{padding:2px 3px;gap:2px;font-size:14px}#sk svg{width:20px}#mine2{flex-basis:27%}.pips{gap:2px}.pips i{width:10px;height:10px}}
+#mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f1dfbf;border-radius:16px;padding:4px}#mode button{background:none}#mode [aria-pressed=true]{background:var(--ink);color:#fff}
+#modetip{font-size:14px;margin-top:-6px}
+.sp .pad li{padding:1px 0;line-height:1.35}.sp .pad li.win{padding:1px 10px}.sp .pad header{padding:3px 10px}.sp #msg{min-height:23px;line-height:23px}.sp #sub{min-height:18px;line-height:18px}.sp .who{margin:8px 0}
+#pick small{font-size:13px;font-weight:600;line-height:1.3}
+.pad li.sk{font-size:14px;line-height:24px}
 #pick{flex:1;min-height:110px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
 #pick button{background:var(--cream);border:4px solid transparent;border-radius:18px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;max-height:200px}
 #pick button[aria-pressed=true]{border-color:var(--yel);background:#fff}
@@ -81,6 +98,7 @@ body.epic{background:linear-gradient(#13060f 12%,#3a1424 50%)}.epic .card{box-sh
 <h1>幾A幾B 對戰</h1>
 <div class="card">
 <label for="name">你的暱稱<input id="name" maxlength="10" autocomplete="off" placeholder="讓對方知道是你"></label>
+<div id="mode" role="group" aria-label="遊戲模式"><button data-m="n">一般模式</button><button data-m="s">特殊模式</button></div><p id="modetip"></p>
 <button id="make">開新房間</button>
 <label for="room">或輸入對方的房號<span class="row"><input id="room" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6 碼房號"><button id="join" class="dark" style="flex:none">加入</button></span></label>
 <p id="herr" class="err" role="alert" hidden></p>
@@ -89,13 +107,13 @@ body.epic{background:linear-gradient(#13060f 12%,#3a1424 50%)}.epic .card{box-sh
 </div></main>
 
 <main id="wait" hidden><div class="card">
-<h2 id="wt"></h2><div id="code"></div><p id="link"></p>
+<h2 id="wt"></h2><div id="code"></div><b id="wm"></b><p id="link"></p>
 <button id="share">傳邀請連結</button><button id="quit1" class="plain">取消</button>
 </div></main>
 
 <main id="play" hidden>
 <div class="bar"><button class="plain" id="quit2">離開</button><span id="score"></span><span id="net" style="font-size:14px"></span></div>
-<div id="arena"></div>
+<div id="stage"><div id="arena"></div><div id="foe" hidden></div></div>
 <div id="pick" role="group" aria-label="選擇角色"></div>
 <div class="who" id="who">
 <section class="pad" id="pm"><header><b>你猜對方</b></header><ol id="lm"></ol></section>
@@ -103,25 +121,25 @@ body.epic{background:linear-gradient(#13060f 12%,#3a1424 50%)}.epic .card{box-sh
 </div>
 <div class="phone">
 <div id="msg" role="status"></div><div id="sub"></div>
-<div id="entry"><div class="line"><div class="slots" id="slots"><i></i><i></i><i></i><i></i></div><button id="go">送出</button></div>
+<div id="entry"><div id="skills" hidden><div id="mine2"></div><div id="sk"></div></div>
+<div class="line"><div class="slots" id="slots"><i></i><i></i><i></i><i></i></div><button id="go">送出</button></div>
 <div class="keys" id="keys"></div></div>
 <div id="end" hidden><strong id="res"></strong><div class="row"><span>你的答案<b id="sm"></b></span><span>對方的答案<b id="so"></b></span></div><button id="again">再來一局</button></div>
 </div></main>
 
 <script src="arena.js?v=1"></script>
 <script src="poster.js?v=1"></script>
-<script src="arena-fp.js?v=1"></script>
+<script src="arena-fp.js?v=2"></script>
+<script src="rules.js?v=2"></script>
 <script>
 {
-const $=i=>document.getElementById(i), PRE='abduel-v1/';
+const $=i=>document.getElementById(i), PRE='abduel-v2/';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const rnd=(n,abc)=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>abc[x%abc.length]).join('');
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-/* ---------- 規則 ---------- */
-const HEROES=['warrior','mage','archer'];
-const valid=s=>typeof s==='string'&&/^\d{4}$/.test(s)&&new Set(s).size===4;
-function judge(secret,guess){let a=0,b=0;for(let i=0;i<4;i++){if(secret[i]===guess[i])a++;else if(secret.includes(guess[i]))b++}return[a,b]}
+/* ---------- 規則在 rules.js ---------- */
+const {HEROES,SKILLS,MAX,valid,parse,validAct,judge}=Rules;
 
 /* ---------- 極簡 MQTT 連線：同時走兩台公用轉送站，一台壞了另一台照常 ---------- */
 const HOSTS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -151,53 +169,65 @@ class Link{
 
 /* ---------- 狀態 ----------
  每人只發佈自己的狀態。secret 只存在自己的裝置，結束後才以 reveal 公開。 */
+let mode=store.get('ab-mode')==='s'?'s':'n',aim='';
 let me=null,opp=null,next=null,links=[],seen=0,beat=0,joinT=0,entry='',marks={},noting=false,wasTurn=false,quitT=0;
-const fresh=(role,room,name)=>({id:rnd(12,ABC),role,room,name,rev:0,peer:null,hero:HEROES.includes(store.get('ab-hero'))?store.get('ab-hero'):'warrior',round:1,ready:false,secret:'',guesses:[],ans:[],reveal:'',prev:null,score:[0,0],scored:0});
-const core=s=>({hero:s.hero,round:s.round,ready:s.ready,guesses:s.guesses,ans:s.ans,reveal:s.reveal});
+const fresh=(role,room,name)=>({mode:role==='h'?mode:'n',id:rnd(12,ABC),role,room,name,rev:0,peer:null,hero:HEROES.includes(store.get('ab-hero'))?store.get('ab-hero'):'warrior',round:1,ready:false,secret:'',guesses:[],ans:[],reveal:'',prev:null,score:[0,0],scored:0});
+const core=s=>({mode:s.mode,hero:s.hero,round:s.round,ready:s.ready,guesses:s.guesses,ans:s.ans,reveal:s.reveal});
 const wire=()=>JSON.stringify({id:me.id,rev:me.rev,peer:me.peer,name:me.name,...core(me),prev:me.prev});
-const cleanCore=s=>({hero:HEROES.includes(s.hero)?s.hero:'warrior',round:s.round|0,ready:s.ready===true,guesses:(Array.isArray(s.guesses)?s.guesses:[]).slice(0,500).filter(valid),
- ans:(Array.isArray(s.ans)?s.ans:[]).slice(0,500).map(x=>[Math.min(4,Math.max(0,x?.[0]|0)),Math.min(4,Math.max(0,x?.[1]|0))]),reveal:valid(s.reveal)?s.reveal:''});
+const cleanCore=s=>({mode:s.mode==='s'?'s':'n',hero:HEROES.includes(s.hero)?s.hero:'warrior',round:s.round|0,ready:s.ready===true,guesses:(Array.isArray(s.guesses)?s.guesses:[]).slice(0,500).filter(validAct),
+ ans:(Array.isArray(s.ans)?s.ans:[]).slice(0,500).map(x=>Array.isArray(x)?x.slice(0,2).map(v=>Math.min(4,Math.max(0,v|0))):[]),reveal:valid(s.reveal)?s.reveal:''});
 function clean(t){try{const s=JSON.parse(t);if(!s||typeof s.id!=='string')return null;return{id:s.id,rev:+s.rev||0,peer:typeof s.peer==='string'?s.peer:null,name:String(s.name||'對方').slice(0,10),...cleanCore(s),prev:s.prev?cleanCore(s.prev):null}}catch{return null}}
 const topic=r=>PRE+me.room+'/'+r;
 const save=()=>{store.set('ab-game',{me,opp,next,marks})};
 const send=retain=>{const t=wire();for(const l of links)l.pub(topic(me.role),t,retain)};
 function commit(){me.rev++;save();send(true)}
 
+/* 模式由開房的人決定 */
+const special=()=>!!me&&(me.role==='h'?me:opp)?.mode==='s';
+const myIdx=()=>(me.round%2===1)===(me.role==='h')?0:1;
+const sim=()=>{const a={hero:me.hero,acts:me.guesses,reps:opp.ans},b={hero:opp.hero,acts:opp.guesses,reps:me.ans};return Rules.simulate(myIdx()?[b,a]:[a,b],special())};
 function status(){
- if(!me||!opp||opp.round!==me.round||!me.ready||!opp.ready)return{phase:'setup'};
- const g=me.guesses.length,o=opp.guesses.length,first=(me.round%2===1)===(me.role==='h');
- const settled=opp.ans.length>=g&&me.ans.length>=o;
- const w=opp.ans.some(x=>x[0]===4),l=me.ans.some(x=>x[0]===4);
- if(g===o&&settled&&(w||l))return{phase:'over',w,l};
- return{phase:'play',settled,w,l,turn:first?g===o&&settled:g<o};
+ if(!me||!opp||opp.round!==me.round||!me.ready||!opp.ready)return{phase:'setup',ev:[]};
+ const r=sim(),i=myIdx(),w=r.p[i].win,l=r.p[1-i].win,mine=r.turn===i;
+ return{phase:r.over?'over':'play',w,l,mine,turn:!r.over&&mine&&!r.waiting,waiting:mine&&!!r.waiting,need:r.need,ev:r.ev,t:r.t,p:r.p[i],q:r.p[1-i],i};
 }
 /* ---------- 戰場 ----------
- shown 是已經公布的結果數（m＝我猜的，o＝對方猜的）；結果在攻擊打中的瞬間才公布。 */
-let arena=null,shown={m:0,o:0},scene='',running=false,down=false;
+ shown 是已經公布的事件數（猜測、招式、被震暈）；結果在動畫打中的瞬間才公布。 */
+let arena=null,shown=0,scene='',running=false,down=false;
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
-const answers=()=>({m:opp&&opp.round===me.round?opp.ans.length:0,o:me.ans.length});
-const pending=()=>{const n=answers();return shown.m<n.m||shown.o<n.o};
+const pending=()=>shown<status().ev.length;
+/* 對方在迷霧中猜我的數字時，我自己看得到真正結果；結束後雙方都看得到 */
+const real=(e,mine)=>{const k=mine?opp.reveal:me.secret;return e.rep.length>1?e.rep:k?judge(k,e.v):null};
+const resText=(e,mine)=>{const r=real(e,mine);return r?r[0]+'A'+r[1]+'B':'共 '+e.rep[0]};
+const skillNote=e=>e.k==='peek'?(e.rep[0]?`答案有 ${e.x}`:`答案沒有 ${e.x}`):e.k==='eye'?`第 ${+e.x+1} 位是${e.rep[0]?'奇數':'偶數'}`:'';
 function syncScene(){
  if(!arena&&window.ArenaFP){try{arena=new ArenaFP($('arena'),me.hero,opp.hero)}catch{}}
  const key=me.id+me.round;
- if(scene!==key&&!running){scene=key;down=false;const n=answers();shown.m=Math.min(shown.m,n.m);shown.o=Math.min(shown.o,n.o);arena?.reset()}
+ if(scene!==key&&!running){scene=key;down=false;shown=Math.min(shown,status().ev.length);arena?.reset()}
  if(arena&&!running)[me.hero,opp.hero].forEach((k,i)=>{if(arena.kind[i]!==k)arena.hero(i,k)});
 }
 async function play(){
  if(running||!me||!opp)return;running=true;
  try{
   while(me&&opp&&pending()){
-   const n=answers(),mine=me,first=(me.round%2===1)===(me.role==='h');
-   /* 離開很久回來時只播最後兩次 */
-   while(n.m-shown.m+n.o-shown.o>2){if(shown.m<shown.o||(shown.m===shown.o&&first))shown.m++;else shown.o++}
-   const i=shown.o>=n.o||(shown.m<n.m&&(shown.m<shown.o||(shown.m===shown.o&&first)))?0:1,k=i?'o':'m',at=shown[k]+1,r=(i?me:opp).ans[shown[k]];
-   const hit=()=>{if(me===mine&&shown[k]<at){shown[k]=at;draw()}};
+   const mine=me,s=status();
+   shown=Math.max(shown,s.ev.length-4); /* 離開很久回來時只播最後幾個 */
+   const at=shown+1,e=s.ev[shown],side=e.i===s.i?0:1;
+   const hit=()=>{
+    if(me!==mine||shown>=at)return;shown=at;
+    if(!side&&!e.blocked&&e.k==='peek'){marks[e.x]=e.rep[0]?2:1;save()}
+    draw();
+   };
    draw();
    /* 切到別的 App 時先等人回來再播；動畫萬一卡住，5 秒後換新戰場並直接公布結果 */
    while(document.hidden)await nap(300);
    if(me!==mine)continue;
-   if(arena){let ok=false;try{await Promise.race([arena.attack(i,r,hit).then(()=>ok=true),nap(5000)])}catch{}
-    if(!ok&&me&&opp)arena=new ArenaFP($('arena'),me.hero,opp.hero)}
+   if(arena){
+    let ok=false;const r=e.v?real(e,!side)||[0,e.rep[0]]:null;
+    const run=e.v?arena.attack(side,r,hit,real(e,!side)?'':'共 '+e.rep[0]):e.skip?arena.skill(side,'skip',{title:'震暈中',note:side?'對方不能猜':'你不能猜'},hit):arena.skill(side,e.k,{title:SKILLS[e.k].name,note:skillNote(e),blocked:e.blocked},hit);
+    try{await Promise.race([run.then(()=>ok=true),nap(5000)])}catch{}
+    if(!ok&&me&&opp)arena=new ArenaFP($('arena'),me.hero,opp.hero);
+   }
    hit();
   }
  }finally{running=false}
@@ -205,13 +235,14 @@ async function play(){
 }
 function settle(s){
  if(!arena||running||down||s.w===s.l)return;down=true;
- const last=(me.round%2===1)===(me.role==='h')?1:0;
- if(s.w!==(last===0)||!arena.svg.querySelector('.top').childElementCount)arena.fallen(s.w?1:0);
+ const e=s.ev.at(-1),byWinner=e?.v&&(e.i===s.i)===s.w;
+ if(!byWinner||!arena.svg.querySelector('.top').childElementCount)arena.fallen(s.w?1:0);
 }
 function step(){
  if(!me)return;let ch=false;
- if(opp&&opp.round===me.round&&me.secret)while(me.ans.length<opp.guesses.length){me.ans.push(judge(me.secret,opp.guesses[me.ans.length]));ch=true}
- const s=status();
+ /* 對方的行動輪到我的手機回覆時，算好放進 ans（位置和對方的行動對齊） */
+ let s=status();
+ while(s.need&&!s.mine){while(me.ans.length<s.need.pos)me.ans.push([]);me.ans[s.need.pos]=Rules.reply(me.secret,s.need);ch=true;s=status()}
  if(s.phase==='over'){
   if(!me.reveal){me.reveal=me.secret;ch=true}
   if(me.scored<me.round){me.scored=me.round;if(s.w!==s.l)me.score[s.w?0:1]++;ch=true}
@@ -247,7 +278,7 @@ function connect(){
 function start(role,room){
  const name=$('name').value.trim()||(role==='h'?'玩家一':'玩家二');store.set('ab-name',name);
  if(me)leave(true);
- me=fresh(role,room,name);opp=next=null;shown={m:0,o:0};marks={};entry='';seen=0;$('herr').hidden=true;$('resume').hidden=true;
+ me=fresh(role,room,name);opp=next=null;shown=0;marks={};entry='';seen=0;$('herr').hidden=true;$('resume').hidden=true;
  if(role==='h')save();
  connect();
  if(role==='g'){joinT=setTimeout(()=>{if(me&&!me.peer){const up=links.some(l=>l.up);leave(true);fail(up?'找不到這個房間，請確認房號，或請對方重開一間。':'連不上網路，請檢查連線後再試。')}},12000)}
@@ -257,7 +288,7 @@ function fail(t){$('herr').textContent=t;$('herr').hidden=false}
 function leave(keepRemote){
  if(!keepRemote&&me)for(const l of links)l.pub(topic(me.role),'',true);
  const ls=links;links=[];setTimeout(()=>ls.forEach(l=>l.close()),200);
- clearInterval(beat);clearTimeout(joinT);me=opp=next=null;store.del('ab-game');wasTurn=false;scene='';document.title='幾A幾B 對戰';
+ clearInterval(beat);clearTimeout(joinT);me=opp=next=null;aim='';store.del('ab-game');wasTurn=false;scene='';document.title='幾A幾B 對戰';
  draw();
 }
 
@@ -266,12 +297,36 @@ $('keys').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-d="${d}">${d}</bu
 $('keys').children[4].insertAdjacentHTML('afterend','<button class="soft" id="del">刪除</button>');
 $('keys').insertAdjacentHTML('beforeend','<button class="soft" id="note" aria-pressed="false">記號</button>');
 if(window.poster&&window.Arena)$('poster').innerHTML=window.poster();
-if(window.ArenaFP)$('pick').innerHTML=HEROES.map(k=>`<button data-k="${k}">${ArenaFP.portrait(k)}${ArenaFP.HEROES[k]}</button>`).join('');
+if(window.ArenaFP)$('pick').innerHTML=HEROES.map(k=>`<button data-k="${k}">${ArenaFP.portrait(k)}${ArenaFP.HEROES[k]}<small hidden>${Object.values(SKILLS).filter(x=>x.hero===k).map(x=>x.name).join('・')}</small></button>`).join('');
 const txt=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
-function list(el,gs,as){
- const key=JSON.stringify([gs,as]);if(el.dataset.k===key)return;el.dataset.k=key;
- el.replaceChildren(...gs.map((g,i)=>{const li=document.createElement('li'),x=document.createElement('span'),y=document.createElement('span'),r=as[i];x.textContent=g;y.textContent=r?r[0]+'A'+r[1]+'B':'…';if(r&&r[0]===4)li.className='win';li.append(x,y);return li}));
+function list(el,rows){
+ const key=JSON.stringify(rows);if(el.dataset.k===key)return;el.dataset.k=key;
+ el.replaceChildren(...rows.map(([l,r,c])=>{const li=document.createElement('li'),x=document.createElement('span'),y=document.createElement('span');x.textContent=l;y.textContent=r;if(c)li.className=c;li.append(x,y);return li}));
  el.scrollTop=el.scrollHeight;
+}
+/* 某一方的紀錄：已公布的事件，加上還沒公布的最新行動 */
+function rows(s,mine){
+ const who=mine?s.i:1-s.i,out=s.ev.slice(0,shown).filter(e=>e.i===who).map(e=>
+  e.skip?['震暈','跳過','sk']:e.k?[SKILLS[e.k].name,e.blocked?'被擋下':e.k==='peek'?`${e.x} ${e.rep[0]?'有':'沒有'}`:e.k==='eye'?`第${+e.x+1}位${e.rep[0]?'奇':'偶'}`:'','sk']
+  :[e.v,resText(e,mine),e.rep.length>1&&e.rep[0]===4?'win':'']);
+ const rest=s.ev.slice(shown).filter(e=>e.i===who).map(e=>e.v||(e.k?'!'+e.k:''));
+ if(s.need&&s.mine===mine)rest.push(s.need.v||'!'+s.need.k);
+ for(const a of rest)if(a)out.push(a[0]==='!'?[SKILLS[a.slice(1)].name,'…','sk']:[a,'…','']);
+ return out;
+}
+const pips=n=>`<span class="pips" role="img" aria-label="能量 ${n}">${Array.from({length:MAX},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`;
+const badge=(k,t)=>`<svg viewBox="-26 -30 52 58" role="img" aria-label="${t}">${ArenaFP.ICONS[k]}</svg>`;
+const setHTML=(el,h)=>{if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}};
+function drawSkills(s,turn){
+ const on=special()&&!!window.ArenaFP;$('stage').classList.toggle('sp',on);$('play').classList.toggle('sp',on);
+ const live=on&&s.phase==='play';$('foe').hidden=$('skills').hidden=!live;
+ if(!live){aim='';return}
+ setHTML($('foe'),pips(s.q.e)+(s.q.shield?badge('shield','對方舉盾中'):'')+(s.q.fog?badge('fog','對方在迷霧中'):'')+(s.q.stun?badge('stun','對方被震暈'):''));
+ setHTML($('mine2'),`<b>能量</b>${pips(s.p.e)}`+(s.p.shield?badge('shield','你舉盾中'):'')+(s.p.fog?badge('fog','你在迷霧中'):''));
+ const ks=Object.keys(SKILLS).filter(k=>SKILLS[k].hero===me.hero);
+ setHTML($('sk'),ks.map(k=>`<button data-s="${k}">${`<svg viewBox="-26 -30 52 58" aria-hidden="true">${ArenaFP.ICONS[k]}</svg>`}<span>${SKILLS[k].name}</span><em>${SKILLS[k].cost}</em></button>`).join(''));
+ if(aim&&!ks.includes(aim))aim='';
+ for(const b of $('sk').children){const k=b.dataset.s;b.classList.toggle('off',!turn||!!Rules.cannot(s.p,k,s.t));b.setAttribute('aria-pressed',aim===k)}
 }
 const canType=()=>{if(!me||!opp)return false;if(!me.ready)return true;return status().phase==='play'};
 function draw(){
@@ -281,7 +336,7 @@ function draw(){
  if(!playing){
   const h=me.role==='h',up=links.some(l=>l.up);
   txt('wt',h?(up?'等對方加入…':'連線中…'):'正在加入房間…');txt('code',me.room);
-  $('link').hidden=$('share').hidden=!h;txt('link',location.href.split('#')[0]+'#'+me.room);return;
+  $('wm').hidden=!h;txt('wm',me.mode==='s'?'特殊模式':'一般模式');$('link').hidden=$('share').hidden=!h;txt('link',location.href.split('#')[0]+'#'+me.room);return;
  }
  const s=status(),n=opp.name;syncScene();
  const busy=running||pending(),over=s.phase==='over'&&!busy;if(over)settle(s);
@@ -290,32 +345,38 @@ function draw(){
  for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===me.hero);
  txt('net',!links.some(l=>l.up)?'重新連線中':Date.now()-seen<20000?'對方在線上':'對方暫時離線');
  txt('mine',n+' 猜你的 '+me.secret);
- list($('lm'),me.guesses,opp.round===me.round?opp.ans.slice(0,shown.m):[]);list($('lo'),opp.round===me.round?opp.guesses:[],me.ans.slice(0,shown.o));
- const turn=s.phase==='play'&&s.turn;
- $('pm').classList.toggle('on',turn);$('po').classList.toggle('on',s.phase==='play'&&!turn);
+ const ok=s.phase!=='setup';list($('lm'),ok?rows(s,true):[]);list($('lo'),ok?rows(s,false):[]);
+ const turn=s.phase==='play'&&s.turn;drawSkills(s,turn);
+ for(const e of $('pick').querySelectorAll('small'))e.hidden=!special();
+ $('pm').classList.toggle('on',turn);$('po').classList.toggle('on',s.phase==='play'&&!s.mine);
  $('entry').hidden=over;$('end').hidden=!over;$('msg').hidden=$('sub').hidden=over;
  if(over){
   txt('res',s.w&&s.l?'同一輪猜中，平手！':s.w?'你贏了！':n+' 贏了');txt('sm',me.secret);txt('so',opp.reveal||'…');
   txt('again',next?n+' 想再來一局，接受！':'再來一局');
  }else{
   let m,b='';
-  if(!me.ready){m='選角色，設定你的四位數字';b=opp.ready&&opp.round===me.round?n+' 已經準備好了':'數字不能重複，對方看不到'}
+  if(!me.ready){m='選角色，設定你的四位數字';b=opp.ready&&opp.round===me.round?n+' 已經準備好了':special()?'特殊模式：不同角色有不同招式':'數字不能重複，對方看不到'}
   else if(s.phase==='setup'){m='等 '+n+' 設定數字…'}
-  else if(busy){m='攻擊！';b=turn?'接著輪到你猜':''}
-  else if(turn){m='輪到你猜';b=s.l?n+' 猜中了！猜對這次就能追平':''}
-  else if(!s.settled&&me.guesses.length>opp.ans.length){m='等對方的手機回覆幾A幾B…'}
+  else if(busy){m='攻擊！';b=turn?'接著輪到你':''}
+  else if(turn){m=s.t.guessed?'連射！再猜一次':'輪到你猜';b=s.l?n+' 猜中了！猜對這次就能追平':s.p.fog?'你在迷霧中，這次只看得到總數':''}
+  else if(s.waiting){m='等對方的手機回覆…'}
   else{m='等 '+n+' 猜…';b=s.w?'你猜中了！對方還有最後一次機會':'可以先輸入下一次要猜的數字'}
+  if(aim&&!busy||aim&&turn){const k=SKILLS[aim],no=!turn?'輪到你時才能用':Rules.cannot(s.p,aim,s.t);m=k.name+'：'+k.tip;b=no||(k.pick?aim==='eye'?'點 1～4 選第幾位':'點一個數字使用':'再點一次招式就使用')}
   txt('msg',m);txt('sub',noting?'點數字：刪掉、確定、清除':b);
  }
  [...$('slots').children].forEach((e,i)=>{if(e.textContent!==(entry[i]||''))e.textContent=entry[i]||'';e.classList.toggle('cur',i===entry.length)});
  const ty=canType();
- for(const k of $('keys').querySelectorAll('[data-d]')){const d=k.dataset.d,v=marks[d];k.className=(entry.includes(d)?'used ':'')+(v===1?'x':v===2?'o':'');k.disabled=!ty&&!noting;k.setAttribute('aria-label',d+(v===1?' 已刪掉':v===2?' 已確定':''))}
+ for(const k of $('keys').querySelectorAll('[data-d]')){const d=k.dataset.d,v=marks[d];k.className=(entry.includes(d)?'used ':'')+(v===1?'x':v===2?'o':'');k.disabled=!ty&&!noting||(ready(s)&&!SKILLS[aim].pick.includes(d));k.setAttribute('aria-label',d+(v===1?' 已刪掉':v===2?' 已確定':''))}
  txt('go',me.ready?'送出':'就決定是它');$('go').disabled=entry.length!==4||(me.ready&&!turn);
  $('del').disabled=!entry;$('note').setAttribute('aria-pressed',noting);
  if(turn&&!wasTurn){try{navigator.vibrate?.(120)}catch{}}
  wasTurn=turn;document.title=turn?'輪到你猜！':'幾A幾B 對戰';
 }
+/* 正在選招式的目標 */
+const ready=s=>!!aim&&!!SKILLS[aim].pick&&s.turn&&!Rules.cannot(s.p,aim,s.t);
+function cast(k,x=''){const s=status();if(!s.turn||!special()||Rules.cannot(s.p,k,s.t))return;me.guesses.push('!'+k+x);aim='';noting=false;commit();step()}
 function digit(d){
+ if(aim){const s=status();if(ready(s)){if(SKILLS[aim].pick.includes(d))cast(aim,aim==='eye'?String(d-1):d);return}aim=''}
  if(noting){marks[d]=((marks[d]||0)+1)%3;save()}
  else if(canType()){if(entry.includes(d))entry=entry.replace(d,'');else if(entry.length<4)entry+=d}
  draw();
@@ -324,17 +385,20 @@ function submit(){
  if(!me||!valid(entry))return;
  if(!me.ready){me.secret=entry;me.ready=true}
  else{const s=status();if(s.phase!=='play'||!s.turn)return;me.guesses.push(entry)}
- entry='';noting=false;commit();step();
+ entry='';noting=false;aim='';commit();step();
 }
+$('sk').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;noting=false;if(aim===k){const s=status();if(!SKILLS[k].pick&&s.turn&&!Rules.cannot(s.p,k,s.t))return cast(k);aim=''}else aim=k;draw()};
 $('keys').onclick=e=>{const b=e.target.closest('[data-d]');if(b)digit(b.dataset.d)};
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b||!me||me.ready)return;me.hero=b.dataset.k;store.set('ab-hero',me.hero);commit();draw()};
 $('del').onclick=()=>{entry=entry.slice(0,-1);draw()};
 $('go').onclick=submit;
-$('note').onclick=()=>{noting=!noting;draw()};
+$('note').onclick=()=>{noting=!noting;aim='';draw()};
+const paintMode=()=>{for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===mode);$('modetip').textContent=mode==='s'?'特殊模式：累積能量，用角色招式干擾對方或找線索。':'一般模式：單純比誰先猜中。'};
+$('mode').onclick=e=>{const m=e.target.dataset.m;if(m){mode=m;store.set('ab-mode',m);paintMode()}};paintMode();
 $('again').onclick=()=>{
  if(status().phase!=='over'||running)return;
  me.prev=core(me);Object.assign(me,{round:me.round+1,ready:false,secret:'',guesses:[],ans:[],reveal:''});
- if(next){opp=next;next=null}marks={};entry='';shown={m:0,o:0};commit();step();
+ if(next){opp=next;next=null}marks={};entry='';shown=0;commit();step();
 };
 $('make').onclick=()=>start('h',rnd(6,ABC));
 $('join').onclick=()=>{const r=$('room').value.trim().toUpperCase();if(!/^[A-Z2-9]{6}$/.test(r))return fail('房號是 6 個英文字母或數字。');start('g',r)};
@@ -361,7 +425,7 @@ $('name').value=store.get('ab-name')||'';
 const hash=()=>{const h=location.hash.slice(1).toUpperCase();if(/^[A-Z2-9]{6}$/.test(h)){$('room').value=h;return h}return''};
 addEventListener('hashchange',hash);
 const h=hash(),old=store.get('ab-game');
-const resume=()=>{({me,opp,next}=old);marks=old.marks||{};$('resume').hidden=true;me.hero??='warrior';if(opp){opp.hero??='warrior';shown=answers()}else shown={m:0,o:0};connect();step()};
+const resume=()=>{({me,opp,next}=old);marks=old.marks||{};$('resume').hidden=true;me.hero??='warrior';me.mode??='n';shown=0;if(opp){opp.hero??='warrior';opp.mode??='n';shown=status().ev.length}connect();step()};
 if(old&&old.me){if(!h||h===old.me.room)resume();else{$('resume').hidden=false;$('resume').textContent='回到上次的房間 '+old.me.room;$('resume').onclick=resume}}
 draw();
 }

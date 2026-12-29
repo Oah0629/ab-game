@@ -40,6 +40,15 @@ const SCENE=`<defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop o
 <path d="M-200 164q400-16 800 0v250h-800z" fill="#5b2434"/><path d="M168 158h64l150 260H18z" fill="#733040"/><path d="M-200 164q400-16 800 0v5q-400-16-800 0z" fill="#8a3a41"/><g fill="#8a4350"><ellipse cx="182" cy="172" rx="9" ry="1.8"/><ellipse cx="236" cy="188" rx="14" ry="2.5"/><ellipse cx="146" cy="212" rx="22" ry="4"/></g>`;
 const CSS=`.fp{position:relative;overflow:hidden}.fp svg{display:block;width:100%;height:100%}
 @media(prefers-reduced-motion:no-preference){.fp .idle{animation:fp-i 1.5s ease-in-out infinite alternate}.fp .hold{animation:fp-h 1.9s ease-in-out infinite alternate}@keyframes fp-i{to{transform:translateY(-3px)}}@keyframes fp-h{to{transform:translate(-2px,5px)}}}`;
+/* 招式圖示，中心在原點，約 48 見方 */
+const ICONS={
+ stun:`<path d="${star(5,22,9)}" fill="${Y}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-5 3a6 6 0 1 1 6 5" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ shield:`<path d="M-19-17q11 1 19-6 8 7 19 6 2 29-19 40-21-11-19-40z" fill="${ST}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M0-23q8 7 19 6 2 29-19 40z" fill="${ST2}"/><path d="${star(4,12,4)}" fill="${Y}"/>`,
+ peek:`<path d="M-15 21q15-9 30 0z" fill="${WOOD}"/><circle cy="-3" r="19" fill="${PINK}" stroke="${INK}" stroke-width="2.5"/><circle cx="-7" cy="-10" r="4.5" fill="#fff"/><path d="${star(4,10,3)}" transform="translate(4 1)" fill="#fff"/>`,
+ fog:`<path d="M-15 8a10 10 0 0 1 1-20 14 14 0 0 1 26-1 11 11 0 0 1 3 21z" fill="#f4f0fa" stroke="${INK}" stroke-width="2.5"/><path d="M-19 15h26M-9 21h26" stroke="#d9d3e6" stroke-width="4" stroke-linecap="round"/>`,
+ double:[-8,8].map(q=>`<g transform="translate(${q*.7} ${q})"><path d="M-19 9L13-9" stroke="${WOOD}" stroke-width="4"/><path d="M20-13l-14 1 7 11z" fill="${ST}" stroke="${INK}" stroke-width="1.5"/><path d="M-22 5l10 0-4 11z" fill="${RED}"/></g>`).join(''),
+ eye:`<path d="M-23 0Q0-26 23 0 0 26-23 0z" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle r="10" fill="${Y}"/><circle r="5" fill="${INK}"/><path d="M-23-10Q0-32 23-10" stroke="${WOOD}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const TX=(x,y=0,s=1,r=0)=>({transform:`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`});
 
@@ -56,7 +65,7 @@ class ArenaFP{
  add(g,html){const n=document.createElementNS('http://www.w3.org/2000/svg','g');n.innerHTML=html;this.$(g).append(n);return n}
  go(e,f,duration,x={}){return e.animate(f,{duration,easing:'ease-in-out',fill:'forwards',...x}).finished.catch(()=>{})}
  /* onhit 在打中的瞬間呼叫，讓遊戲同步公布結果 */
- async attack(i,[a,b],onhit){
+ async attack(i,[a,b],onhit,label){
   if(this.busy)return;this.busy=true;
   try{
    this.reset();
@@ -64,9 +73,40 @@ class ArenaFP{
    if(!r.calm)await(i?this.foeMove(r):this.myMove(r));
    onhit?.();if(i)this.hurtMe(r);else this.hurtFoe(r);
    const word=i?(r.win?'被擊倒！':r.miss?'閃過了':a?'被命中！':'擦傷'):(r.win?'必殺！':r.miss?'揮空':a?'命中！':'擦傷');
-   const t=this.add('.top',`<g text-anchor="middle" font-weight="800" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round" paint-order="stroke" font-family="ui-rounded,'SF Pro Rounded','PingFang TC','Noto Sans TC',sans-serif"><text x="74" y="52" font-size="38">${a}A${b}B</text><text x="74" y="82" font-size="23" fill="#ffdf8a">${word}</text></g>`);
+   const t=this.add('.top',`<g text-anchor="middle" font-weight="800" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round" paint-order="stroke" font-family="ui-rounded,'SF Pro Rounded','PingFang TC','Noto Sans TC',sans-serif"><text x="74" y="52" font-size="38">${label||`${a}A${b}B`}</text><text x="74" y="82" font-size="23" fill="#ffdf8a">${label&&a+b?'迷霧中':word}</text></g>`);
    if(!r.calm){this.go(t,[{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],160);await wait(260);await this.back(i,r)}
    if(!r.win){await wait(r.calm?1200:450);await this.go(t,[{opacity:1},{opacity:0}],180);this.reset()}
+  }finally{this.busy=false}
+ }
+ /* 招式：i 是施展的人，k 是招式；note 是結果文字；blocked 表示被對方的盾擋下；k 為 skip 表示被震暈跳過 */
+ async skill(i,k,{title,note='',blocked=false},onhit){
+  if(this.busy)return;this.busy=true;
+  try{
+   this.reset();
+   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,self=k==='shield'||k==='double'||k==='skip',on=self?i:1-i,[x,y]=on?[200,104]:[200,176];
+   const pop=(e,d=260)=>calm?0:this.go(e,[{transform:'scale(.2)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],d);
+   if(!calm&&k!=='skip'){const c=i?this.$('.act'):this.$('.hands');await this.go(c,[TX(0),TX(0,-14),TX(0)],300)}
+   const icon=(n,z)=>`<circle r="${17*z}" fill="${INK}" opacity=".55"/><g transform="scale(${z*.62})">${ICONS[n]}</g>`;
+   const g=this.add('.top',`<g transform="translate(${x} ${y})"><g class="em0"></g></g>`),put=h=>{const n=document.createElementNS('http://www.w3.org/2000/svg','g');n.innerHTML=h;g.querySelector('.em0').append(n);return n};
+   if(blocked){
+    const e=put(icon(k,1.7));pop(e);await wait(calm?0:320);
+    const w=put(`<g transform="scale(1.9)">${ICONS.shield}</g>`);pop(w,200);if(!calm)this.go(e,[{transform:'none',opacity:1},{transform:'translate(50px,-50px) rotate(80deg)',opacity:0}],420);
+   }else if(k==='stun'||k==='skip'){
+    if(k==='stun'&&!calm){this.go(on?this.$('.hit'):this.$('.cam'),[TX(0),TX(-7,0,1,-4),TX(7,0,1,4),TX(0)],420)}
+    const cy=on?-54:-90,R=on?58:120;
+    for(let n=0;n<6;n++){const st=put(`<path d="${star(5,on?12:19,on?5:8)}" fill="${Y}" stroke="${INK}" stroke-width="2"/>`),P=Array.from({length:13},(_,q)=>{const t=(n/6+q/12)*2*Math.PI;return TX(R*Math.cos(t),cy+R*.28*Math.sin(t),.8+.25*Math.sin(t))});if(calm)st.style.transform=P[0].transform;else this.go(st,P,1500,{easing:'linear'})}
+   }else if(k==='fog'){
+    for(let n=0;n<9;n++){const px=(n*67%9-4)*(on?18:42),py=(n%3-1)*(on?26:34)-(on?0:50),f=put(`<g transform="translate(${px} ${py})"><circle r="${on?27:46}" fill="#d9d3e6" opacity=".82"/><circle cx="-7" cy="-7" r="${on?17:30}" fill="#f4f0fa" opacity=".8"/></g>`);if(!calm)this.go(f,[{transform:`translateX(${n%2?70:-70}px)`,opacity:0},{transform:'none',opacity:1}],420+n*30)}
+   }else{
+    const e=put((k==='shield'?`<g transform="scale(${on?2.3:3})">${ICONS.shield}</g>`:icon(k,on?2:2.2)));pop(e);
+    if(k==='eye'||k==='peek'){const r=put(`<circle r="44" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="16 9"/>`);if(!calm)this.go(r,[TX(0,0,1.9,0),TX(0,0,1,120)],600)}
+   }
+   onhit?.();
+   const t=this.add('.top',`<g text-anchor="middle" font-weight="800" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round" paint-order="stroke" font-family="ui-rounded,'SF Pro Rounded','PingFang TC','Noto Sans TC',sans-serif"><text x="80" y="48" font-size="34">${title}</text><text x="80" y="76" font-size="20" fill="#ffdf8a">${blocked?'被擋下！':note}</text></g>`);
+   if(!calm)this.go(t,[{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],160);
+   await wait(note||blocked?1500:1200);
+   if(!calm)await this.go(this.$('.top'),[{opacity:1},{opacity:0}],200);
+   this.reset();
   }finally{this.busy=false}
  }
  /* 直接擺出某一方倒下的結局 */
@@ -147,6 +187,7 @@ class ArenaFP{
   else{at(this.$('.wp'),330);if(k==='archer')at(this.$('.off'),330);if(k==='mage')this.go(this.$('.orb'),[{opacity:0},{opacity:1}],330);await wait(340);if(k==='archer')this.$('.arw').style.display='';if(win)await this.go(this.$('.hands'),[TX(0),TX(0,-26),TX(0),TX(0,-26),TX(0)],760)}
  }
 }
+ArenaFP.ICONS=ICONS;
 ArenaFP.HEROES={warrior:'戰士',mage:'魔法師',archer:'弓箭手'};
 ArenaFP.portrait=k=>`<svg viewBox="-62 -146 124 150" aria-hidden="true">${FOE[k].replaceAll(C,Y).replaceAll(D,Y2)}</svg>`;
 window.ArenaFP=ArenaFP;
